@@ -1,8 +1,8 @@
 {
  "fill": {
   "linear-gradient": [
-   "srgb:0.21,0.21,0.23,1",
-   "srgb:0.08,0.08,0.09,1"
+   "srgb:0.36,0.37,0.42,1",
+   "srgb:0.07,0.07,0.10,1"
   ]
  },
  "groups": [
@@ -10,11 +10,67 @@
    "layers": [
     {
      "image-name": "inner.svg",
-     "name": "inner"
-    },
+     "name": "inner",
+     "fill-specializations": [
+      {
+       "value": {
+        "linear-gradient": [
+         "srgb:1,1,1,1",
+         "srgb:0.86,0.87,0.90,1"
+        ]
+       }
+      },
+      {
+       "appearance": "dark",
+       "value": {
+        "linear-gradient": [
+         "srgb:1,1,1,1",
+         "srgb:0.86,0.87,0.90,1"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "shadow": {
+    "kind": "layer-color",
+    "opacity": 0.5
+   },
+   "translucency": {
+    "enabled": true,
+    "value": 0.35
+   },
+   "specular": true
+  },
+  {
+   "layers": [
     {
      "image-name": "outer.svg",
-     "name": "outer"
+     "name": "outer",
+     "fill": {
+      "linear-gradient": [
+       "srgb:1.0,0.60,0.43,1",
+       "srgb:0.95,0.36,0.20,1"
+      ]
+     }
+    }
+   ],
+   "shadow": {
+    "kind": "layer-color",
+    "opacity": 0.5
+   },
+   "translucency": {
+    "enabled": true,
+    "value": 0.35
+   },
+   "specular": true
+  },
+  {
+   "layers": [
+    {
+     "image-name": "tracks.svg",
+     "name": "tracks",
+     "glass": true
     }
    ],
    "shadow": {
@@ -22,26 +78,29 @@
     "opacity": 0.5
    },
    "translucency": {
-    "enabled": false,
-    "value": 0.5
-   }
+    "enabled": true,
+    "value": 0.6
+   },
+   "specular": true,
+   "blur-material": 0.5
   },
   {
    "layers": [
     {
-     "image-name": "tracks.svg",
-     "name": "tracks",
-     "glass": false
+     "image-name": "lens.svg",
+     "name": "lens",
+     "glass": true
     }
    ],
    "shadow": {
-    "kind": "none",
-    "opacity": 0.5
+    "kind": "neutral",
+    "opacity": 0.6
    },
    "translucency": {
-    "enabled": false,
-    "value": 0.5
-   }
+    "enabled": true,
+    "value": 0.6
+   },
+   "specular": true
   }
  ],
  "supported-platforms": {

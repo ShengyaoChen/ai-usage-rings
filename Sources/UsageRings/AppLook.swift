@@ -12,6 +12,8 @@ struct AppLook {
     /// Whether dark text reads better than light text on the background.
     let isLight: Bool
 
+    /// Whether the icon's background is black, white or grey rather than a colour.
+    var isNeutral: Bool { ring == .labelColor }
     var text: Color { isLight ? .black : .white }
 
     private static var cache: [Provider: AppLook] = [:]

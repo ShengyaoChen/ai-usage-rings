@@ -4,34 +4,35 @@ import UsageCore
 
 struct Ring: View {
     let percent: Double?
-    var size: CGFloat = 88
-    var lineWidth: CGFloat = 9
+    /// White on a coloured panel, otherwise the same colour as the text.
+    let isWhite: Bool
+    var size: CGFloat = 80
+    var lineWidth: CGFloat = 6
 
     var body: some View {
+        let style = isWhite ? AnyShapeStyle(.white) : AnyShapeStyle(.foreground)
         ZStack {
-            // A white disc keeps the red readable on any row colour.
-            Circle().fill(.white).padding(-lineWidth / 2 - 4)
-            Circle().stroke(Color.red.opacity(0.18), lineWidth: lineWidth)
+            Circle().stroke(style.opacity(0.22), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: (percent ?? 0) / 100)
-                .stroke(Color.red, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(style, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text(percent.map { "\(Int($0.rounded()))%" } ?? "–")
                 .font(.system(size: size * 0.24, weight: .semibold, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(.black)
         }
-        .padding(lineWidth / 2 + 4)
+        .padding(lineWidth / 2)
         .frame(width: size, height: size)
     }
 }
 
 struct WindowView: View {
     let window: UsageWindow
+    let isRingWhite: Bool
 
     var body: some View {
         VStack(spacing: 4) {
-            Ring(percent: window.percent)
+            Ring(percent: window.percent, isWhite: isRingWhite)
             Text(window.label).font(.callout.weight(.medium)).padding(.top, 2)
             Text(resetText).font(.caption).opacity(0.8)
         }
@@ -71,15 +72,14 @@ struct AccountView: View {
                 }
             }
             if !account.windows.isEmpty {
-                HStack(alignment: .top) { ForEach(account.windows) { WindowView(window: $0) } }
+                HStack(alignment: .top) { ForEach(account.windows) { WindowView(window: $0, isRingWhite: !look.isNeutral) } }
             }
             if let note = account.problem ?? stateNote {
                 Text(note).font(.caption).opacity(0.8).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .foregroundStyle(look.text)
         .padding(12)
-        .background(look.background, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .modifier(Card(look: look))
     }
 
     private var rowMenu: some View {
@@ -96,14 +96,19 @@ struct AccountView: View {
         .accessibilityLabel("\(account.provider.name) options")
     }
 
-    private var signInButton: some View {
-        Button { account.signIn() } label: {
-            Text("Sign in…").font(.callout.weight(.medium)).foregroundStyle(.white)
-                .padding(.horizontal, 12).padding(.vertical, 5)
-                .background(.black.opacity(0.85), in: Capsule())
-                .contentShape(Capsule())
+    @ViewBuilder private var signInButton: some View {
+        if #available(macOS 26, *) {
+            Button("Sign in…") { account.signIn() }
+                .buttonStyle(.glass).buttonBorderShape(.capsule)
+        } else {
+            Button { account.signIn() } label: {
+                Text("Sign in…").font(.callout.weight(.medium)).foregroundStyle(.white)
+                    .padding(.horizontal, 12).padding(.vertical, 5)
+                    .background(.black.opacity(0.85), in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
     }
 
     private var stateNote: String? {
@@ -121,7 +126,7 @@ struct AccountView: View {
     }
 }
 
-/// The Refresh button, and how fresh the numbers are.
+/// How fresh the numbers are. Click to refresh.
 struct RefreshBar: View {
     /// Passes on changes from every account.
     private final class Model: ObservableObject {
@@ -147,32 +152,71 @@ struct RefreshBar: View {
     var body: some View {
         let shown = model.accounts.filter(\.isConnected)
         let isChecking = model.accounts.contains(where: \.isRefreshing)
-        HStack(spacing: 6) {
-            Button("Refresh", action: refresh).disabled(isChecking)
-            if isChecking {
-                ProgressView().controlSize(.mini)
-                Text("Checking…")
-            } else if shown.contains(where: { $0.problem != nil }) {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                Text("Couldn't update")
-            } else if let oldest = shown.compactMap(\.updatedAt).min() {
-                // The oldest one, so this never claims more than is true for every ring.
-                TimelineView(.periodic(from: .now, by: 10)) { context in
-                    HStack(spacing: 4) {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                        Text(Self.age(context.date.timeIntervalSince(oldest)))
+        Button(action: refresh) {
+            HStack(spacing: 5) {
+                if isChecking {
+                    ProgressView().controlSize(.mini).frame(width: 12, height: 12)
+                    Text("Checking…")
+                } else if shown.contains(where: { $0.problem != nil }) {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange).frame(width: 12)
+                    Text("Couldn't update")
+                } else {
+                    if let oldest = shown.compactMap(\.updatedAt).min() {
+                        // The oldest one, so this never claims more than is true for every ring.
+                        TimelineView(.periodic(from: oldest, by: Self.messageTime)) { context in
+                            let age = max(0, context.date.timeIntervalSince(oldest))
+                            HStack(spacing: 5) {
+                                Image(systemName: "arrow.clockwise").frame(width: 12)
+                                if age < Self.messageTime { Text("Updated just now") }
+                            }
+                            .help("Refresh (\(Self.describe(age)))")
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("Refresh, \(Self.describe(age))")
+                        }
+                    } else {
+                        Image(systemName: "arrow.clockwise").frame(width: 12)
+                        Text("Refresh")
                     }
                 }
             }
+            .contentShape(Rectangle())
         }
+        .disabled(isChecking)
         .lineLimit(1)
         .fixedSize()
     }
 
-    private static func age(_ seconds: TimeInterval) -> String {
-        let minutes = Int(seconds / 60)
-        if minutes < 1 { return "Updated just now" }
-        return minutes < 60 ? "Updated \(minutes) min ago" : "Updated \(minutes / 60) hr ago"
+    /// How long "Updated just now" stays up, in seconds.
+    private static let messageTime: TimeInterval = 15
+
+    private static func describe(_ age: TimeInterval) -> String {
+        let minutes = Int(age / 60)
+        if minutes < 1 { return "updated less than a minute ago" }
+        return minutes < 60 ? "updated \(minutes) min ago" : "updated \(minutes / 60) hr ago"
+    }
+}
+
+// Liquid Glass on macOS 26 and later, flat colours before that.
+
+/// The panel behind each service.
+private struct Card: ViewModifier {
+    let look: AppLook
+
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+            content
+                .foregroundStyle(look.isNeutral ? Color.primary : look.text)
+                .background {
+                    // A fill rather than a glass tint: macOS drops tints when another app is in front,
+                    // which left black text on dark grey.
+                    shape.fill(look.isNeutral ? .clear : look.background.opacity(0.8)).glassEffect(.regular, in: shape)
+                }
+        } else {
+            content
+                .foregroundStyle(look.text)
+                .background(look.background, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
     }
 }
 
@@ -225,6 +269,8 @@ struct PopoverView: View {
                         ForEach(RefreshInterval.choices, id: \.self) { Text(RefreshInterval.label($0)).tag($0) }
                     }
                     .pickerStyle(.inline)
+                    Divider()
+                    Button("Quit AI Usage Rings") { NSApp.terminate(nil) }
                 } label: {
                     Image(systemName: "gearshape")
                 }
@@ -235,7 +281,6 @@ struct PopoverView: View {
                 .accessibilityLabel("Settings")
                 .onChange(of: minutes) { intervalChanged() }
                 .onChange(of: showsNumbers) { numbersChanged() }
-                Button("Quit") { NSApp.terminate(nil) }.padding(.leading, 8)
             }
             .buttonStyle(.plain).font(.caption).foregroundStyle(.secondary)
             .padding(.horizontal, 6)
@@ -245,38 +290,26 @@ struct PopoverView: View {
     }
 }
 
-/// What sits in the menu bar: one small red ring and a percentage per connected service.
+/// What sits in the menu bar: a ring per connected service, with its percentage inside, or both nested in one.
 enum StatusImage {
     struct Item { let initial: String; let percent: Double?; let isStale: Bool; let color: NSColor }
 
+    /// The same in every mode, so switching numbers on or off doesn't change the rings.
+    private static let size: CGFloat = 22, line: CGFloat = 2.5
+
     static func make(_ items: [Item], showsNumbers: Bool = MenuBarNumbers.isOn) -> NSImage {
         if items.count == 2, !showsNumbers { return nested(items) }
-        let height: CGFloat = 20, ring: CGFloat = 18, gap: CGFloat = 2
-        let spacing: CGFloat = showsNumbers ? 6 : 3
-        let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .semibold)
-        let texts = items.map { $0.percent.map { "\(Int($0.rounded()))" } ?? "–" } // no % sign, to save room
-        let widths = texts.map { ceil(($0 as NSString).size(withAttributes: [.font: font]).width) }
-        let itemWidths = widths.map { showsNumbers ? ring + gap + $0 : ring }
-        let width = items.isEmpty ? ring : itemWidths.reduce(0, +) + spacing * CGFloat(items.count - 1)
+        let spacing: CGFloat = 4
+        let width = size * CGFloat(max(items.count, 1)) + spacing * CGFloat(max(items.count - 1, 0))
 
         // Drawn on demand, so the text colour follows the menu bar's light or dark look.
-        let image = NSImage(size: NSSize(width: width, height: height), flipped: false) { _ in
-            if items.isEmpty {
-                draw(percent: nil, initial: "", x: 0, size: ring, height: height, alpha: 1)
-            }
-            var x: CGFloat = 0
+        let image = NSImage(size: NSSize(width: width, height: size), flipped: false) { _ in
+            if items.isEmpty { draw(percent: nil, text: "", x: 0, diameter: size, alpha: 1) }
             for (index, item) in items.enumerated() {
-                let alpha: CGFloat = item.isStale ? 0.45 : 1
-                draw(percent: item.percent, initial: item.initial, x: x, size: ring, height: height, alpha: alpha,
-                     color: item.color)
-                defer { x += itemWidths[index] + spacing }
-                guard showsNumbers else { continue }
-                let text = texts[index] as NSString
-                let attributes: [NSAttributedString.Key: Any] = [
-                    .font: font, .foregroundColor: NSColor.labelColor.withAlphaComponent(alpha),
-                ]
-                let textHeight = text.size(withAttributes: attributes).height
-                text.draw(at: NSPoint(x: x + ring + gap, y: (height - textHeight) / 2), withAttributes: attributes)
+                let number = item.percent.map { "\(Int($0.rounded()))" } ?? "–" // no % sign, to save room
+                draw(percent: item.percent, text: showsNumbers ? number : item.initial,
+                     x: CGFloat(index) * (size + spacing), diameter: size,
+                     alpha: item.isStale ? 0.45 : 1, color: item.color)
             }
             return true
         }
@@ -286,10 +319,9 @@ enum StatusImage {
 
     /// Both services in one icon: the first is the outer ring, the second the inner one.
     private static func nested(_ items: [Item]) -> NSImage {
-        let size: CGFloat = 22
         let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
-            for (item, diameter) in zip(items, [size, 12]) {
-                draw(percent: item.percent, initial: "", x: (size - diameter) / 2, size: diameter, height: size,
+            for (item, diameter) in zip(items, [size, size - 2 * (line + 2)]) {
+                draw(percent: item.percent, text: "", x: (size - diameter) / 2, diameter: diameter,
                      alpha: item.isStale ? 0.45 : 1, color: item.color)
             }
             return true
@@ -298,11 +330,10 @@ enum StatusImage {
         return image
     }
 
-    private static func draw(percent: Double?, initial: String, x: CGFloat, size: CGFloat, height: CGFloat, alpha: CGFloat,
+    private static func draw(percent: Double?, text: String, x: CGFloat, diameter: CGFloat, alpha: CGFloat,
                              color: NSColor = .systemRed) {
-        let line: CGFloat = 3.5
-        let center = NSPoint(x: x + size / 2, y: height / 2)
-        let radius = (size - line) / 2
+        let center = NSPoint(x: x + diameter / 2, y: size / 2)
+        let radius = (diameter - line) / 2
         let track = NSBezierPath()
         track.appendArc(withCenter: center, radius: radius, startAngle: 0, endAngle: 360)
         track.lineWidth = line
@@ -316,13 +347,18 @@ enum StatusImage {
             color.withAlphaComponent(alpha).setStroke()
             arc.stroke()
         }
+        let isNumber = Int(text) != nil
+        let font = isNumber
+            ? NSFont.monospacedDigitSystemFont(ofSize: text.count > 2 ? 8 : 10.5, weight: .bold)
+            : NSFont.systemFont(ofSize: 9, weight: .heavy)
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 9, weight: .heavy),
-            .foregroundColor: NSColor.labelColor.withAlphaComponent(alpha),
+            .font: font, .foregroundColor: NSColor.labelColor.withAlphaComponent(alpha),
+            .kern: isNumber ? -0.4 : 0,
         ]
-        let letter = initial as NSString
-        let letterSize = letter.size(withAttributes: attributes)
-        letter.draw(at: NSPoint(x: center.x - letterSize.width / 2, y: center.y - letterSize.height / 2),
-                    withAttributes: attributes)
+        let label = text as NSString
+        let width = label.size(withAttributes: attributes).width - (isNumber ? -0.4 : 0)
+        // Centred on the height of the digits, not the line, so they sit in the middle of the ring.
+        let baseline = center.y - font.capHeight / 2
+        label.draw(at: NSPoint(x: center.x - width / 2, y: baseline - ceil(-font.descender)), withAttributes: attributes)
     }
 }

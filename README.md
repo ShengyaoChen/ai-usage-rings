@@ -1,4 +1,4 @@
-<img src="docs/icon.png" width="96" alt="">
+<img src="docs/icon.png" width="84" alt="">
 
 # AI Usage Rings
 
@@ -12,26 +12,30 @@ There are two modes. Switch any time with **Show percentages in menu bar** in th
 
 | | Nested rings | Rings with numbers |
 |---|:---:|:---:|
-| **Dark&nbsp;mode** | <img src="docs/nested-dark.png" width="75" alt="Coral outer ring, white inner ring"> | <img src="docs/numbers-dark.png" width="150" alt="Coral ring marked C and white ring marked G, with white numbers"> |
-| **Light&nbsp;mode** | <img src="docs/nested-light.png" width="75" alt="Coral outer ring, black inner ring"> | <img src="docs/numbers-light.png" width="150" alt="Coral ring marked C and black ring marked G, with black numbers"> |
-| **What's&nbsp;what** | One tiny icon. The **outer ring is Claude**, the **inner ring is ChatGPT**. | Two rings with the exact percentage next to each. **C is Claude**, **G is ChatGPT**. |
+| **Dark&nbsp;mode** | <img src="docs/nested-dark.png" width="75" alt="Coral outer ring, white inner ring"> | <img src="docs/numbers-dark.png" width="114" alt="Coral ring with 42 inside, white ring with 76 inside"> |
+| **Light&nbsp;mode** | <img src="docs/nested-light.png" width="75" alt="Coral outer ring, black inner ring"> | <img src="docs/numbers-light.png" width="114" alt="Coral ring with 42 inside, black ring with 76 inside"> |
+| **What's&nbsp;what** | One tiny icon. The **outer ring is Claude**, the **inner ring is ChatGPT**. | Two rings with the percentage inside. **Left is Claude**, **right is ChatGPT**. |
 | **Best&nbsp;if** | Your menu bar is already packed. | You want the number at a glance. |
 
-The colors follow your menu bar by themselves: ChatGPT is white on dark and black on light, while Claude is always coral. Only use one of them? You'll get a single ring with its letter.
+The colors follow your menu bar by themselves: ChatGPT is white on dark and black on light, while Claude is always coral. Can't remember which is which? Hover over the icon.
+
+Only use one of them? You'll get a single ring, with its number inside, or a **C** or **G** if numbers are off.
 
 The menu bar shows your current session, which is usually the 5-hour limit.
 
 ## Click for the details
 
-<img src="docs/dropdown.png" width="280" alt="Dropdown showing 5-hour and weekly usage for Claude and ChatGPT">
+| Dark mode | Light mode |
+|:---:|:---:|
+| <img src="docs/dropdown-dark.png" width="290" alt="Dropdown in dark mode, with 5-hour and weekly rings for Claude and ChatGPT"> | <img src="docs/dropdown-light.png" width="290" alt="The same dropdown in light mode"> |
 
-You get the 5-hour and weekly limits for each service, when they reset, and how fresh the numbers are. (That's light mode with sample numbers, by the way.)
+You get the 5-hour and weekly limits for each service, and when they reset. (Those are sample numbers, by the way.) On macOS 26 or later it's all Liquid Glass, so a bit of your desktop shines through. Older versions get a simpler, flat look.
 
 From here you can also:
 
-- **Refresh** whenever you like
-- Use the **gear** to launch at login, switch modes, or change how often it checks (every 3 minutes by default)
-- Use the **⋯** on a row to hide that service or sign out
+- Click the **refresh arrow** to check right now. Hover over it to see how old the numbers are.
+- Use the **gear** to launch at login, switch modes, change how often it checks (every 3 minutes by default), or quit
+- Use the **⋯** on a panel to hide that service or sign out
 
 ## Get it running
 

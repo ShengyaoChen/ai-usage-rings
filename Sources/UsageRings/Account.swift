@@ -53,7 +53,7 @@ final class Account: ObservableObject, Identifiable {
         defer { isRefreshing = false }
         let started = generation
         let began = Date()
-        let result: FetchResult = isDemo ? .usage(windows) : await provider.fetchUsage()
+        let result: FetchResult = isDemo ? (windows.isEmpty ? .signedOut : .usage(windows)) : await provider.fetchUsage()
         if force { // a check can be too quick to notice; let the "Checking…" message register
             try? await Task.sleep(for: .seconds(max(0, 0.7 - Date().timeIntervalSince(began))))
         }

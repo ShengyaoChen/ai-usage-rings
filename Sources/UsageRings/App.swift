@@ -6,7 +6,7 @@ import UsageCore
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let isDemo = CommandLine.arguments.contains("--demo")
-    private lazy var accounts: [Account] = isDemo ? Demo.accounts : Provider.allCases.map(Account.init)
+    private lazy var accounts: [Account] = isDemo ? Demo.current : Provider.allCases.map(Account.init)
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
     private var subscriptions: Set<AnyCancellable> = []
@@ -48,7 +48,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 print("menu bar item:", window?.frame ?? .zero, "shown:", window?.occlusionState.contains(.visible) ?? false)
                 togglePopover()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [self] in
-                    print("popover:", popover.isShown, popover.contentViewController?.view.window?.frame ?? .zero)
+                    print("popover:", popover.isShown, popover.contentViewController?.view.window?.frame ?? .zero,
+                          "window:", popover.contentViewController?.view.window?.windowNumber ?? 0)
                     if CommandLine.arguments.contains("--toggle") { checkPopoverFollows() }
                     if let path = CommandLine.arguments.last, path.hasSuffix(".png") {
                         savePopover(to: path)

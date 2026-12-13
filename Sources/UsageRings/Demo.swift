@@ -1,7 +1,7 @@
 import SwiftUI
 import UsageCore
 
-/// Development helpers: `--demo [picture.png]`, `--snapshot <folder>` and `--probe`.
+/// Development helpers: `--demo [--signed-out] [picture.png]`, `--snapshot <folder>` and `--probe`.
 @MainActor
 enum Demo {
     static let accounts = [
@@ -15,9 +15,11 @@ enum Demo {
         ]),
     ]
 
+    static let signedOut = Provider.allCases.map { Account($0, demo: [], state: .signedOut) }
+    static var current: [Account] { CommandLine.arguments.contains("--signed-out") ? signedOut : accounts }
+
     /// Renders the interface with sample data to PNG files.
     static func snapshot(to folder: URL) {
-        let signedOut = Provider.allCases.map { Account($0, demo: [], state: .signedOut) }
         for (scheme, look) in [(ColorScheme.light, NSAppearance.Name.aqua), (.dark, .darkAqua)] {
             NSAppearance(named: look)!.performAsCurrentDrawingAppearance {
                 for (name, set) in [("connected", accounts), ("claude-only", [accounts[0]]),

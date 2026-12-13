@@ -1,13 +1,15 @@
 #!/bin/bash
 # Builds "AI Usage Rings.app" next to this script.
+# Extra options go to "swift build", e.g. ./build.sh --arch arm64 --arch x86_64
 set -euo pipefail
 cd "$(dirname "$0")"
-swift build -c release
+swift build -c release "$@"
 app="AI Usage Rings.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Info.plist "$app/Contents/Info.plist"
-cp "$(swift build -c release --show-bin-path)/UsageRings" "$app/Contents/MacOS/UsageRings"
+cp "$(swift build -c release "$@" --show-bin-path)/UsageRings" "$app/Contents/MacOS/UsageRings"
+strip -S "$app/Contents/MacOS/UsageRings" # debug info would include the paths of your folders
 # AppIcon.icon can be edited in Icon Composer, which comes with Xcode.
 # It needs full paths: it runs in a background process with its own current folder.
 xcrun actool "$PWD/AppIcon.icon" --compile "$PWD/$app/Contents/Resources" --app-icon AppIcon --platform macosx \

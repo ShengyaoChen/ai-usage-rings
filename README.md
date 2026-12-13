@@ -35,16 +35,24 @@ From here you can also:
 
 ## Get it running
 
-There's no download yet, so you'll need to build it yourself. It's only a few commands.
-
 You'll need:
 
 - macOS 14 or later (I've only tried it on macOS 27 with Apple silicon)
-- Xcode 26 or later
 - For Claude: [Claude Code](https://code.claude.com), or the Claude desktop app with Claude Code in it
 - For ChatGPT: [Codex](https://developers.openai.com/codex), or the ChatGPT desktop app with Codex in it
 
-Then:
+### Download it
+
+1. Grab the `.dmg` from the [latest release](https://github.com/ShengyaoChen/ai-usage-rings/releases/latest).
+2. Open it and drag **AI Usage Rings** into **Applications**.
+3. Open the app. The first time, macOS will block it, because it isn't notarized by Apple.
+4. If you're happy to trust it, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You only need to do this once per version.
+
+Not comfortable with that? Totally fair. Build it yourself instead.
+
+### Or build it yourself
+
+You'll need Xcode 26 or later. Then:
 
 ```bash
 git clone https://github.com/ShengyaoChen/ai-usage-rings.git
@@ -53,6 +61,8 @@ cd ai-usage-rings
 ditto "AI Usage Rings.app" "/Applications/AI Usage Rings.app"
 open "/Applications/AI Usage Rings.app"
 ```
+
+### Sign in
 
 Already signed in to Claude Code or Codex? Your usage just shows up. If not, click **Sign in…** and log in through your browser as usual.
 

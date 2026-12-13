@@ -37,7 +37,8 @@ From here you can also:
 
 You'll need:
 
-- macOS 14 or later (I've only tried it on macOS 27 with Apple silicon)
+- A Mac with Apple silicon (M1 or later)
+- macOS 14 or later (I've only tried it on macOS 27)
 - For Claude: [Claude Code](https://code.claude.com), or the Claude desktop app with Claude Code in it
 - For ChatGPT: [Codex](https://developers.openai.com/codex), or the ChatGPT desktop app with Codex in it
 

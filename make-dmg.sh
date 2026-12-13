@@ -1,8 +1,8 @@
 #!/bin/bash
-# Builds the app for Apple silicon and Intel, and packs it into a disk image to share.
+# Builds the app for Apple silicon and packs it into a disk image to share.
 set -euo pipefail
 cd "$(dirname "$0")"
-./build.sh --arch arm64 --arch x86_64
+./build.sh --arch arm64
 version="$(plutil -extract CFBundleShortVersionString raw Info.plist)"
 dmg="AI-Usage-Rings-$version.dmg"
 folder="$(mktemp -d)"

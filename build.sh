@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds "AI Usage Rings.app" next to this script.
-# Extra options go to "swift build", e.g. ./build.sh --arch arm64 --arch x86_64
+# Extra options go to "swift build", e.g. ./build.sh --arch arm64
 set -euo pipefail
 cd "$(dirname "$0")"
 swift build -c release "$@"

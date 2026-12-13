@@ -2,66 +2,85 @@
 
 # AI Usage Rings
 
-A small Mac menu bar app that shows how much of your Claude and ChatGPT limits you've used.
+Ever been deep in something with Claude or ChatGPT and suddenly hit your limit? This little Mac menu bar app shows how close you are, so it's not a surprise.
 
-<img src="docs/menubar.png" width="225" alt="Menu bar icon: two nested rings, or two rings with numbers, on dark and light menu bars">
+It's just rings. The fuller the ring, the more you've used.
 
-The outer ring is Claude and the inner ring is ChatGPT. Click the icon for the 5-hour and weekly limits, and when each one resets.
+## Pick your look
+
+There are two modes. Switch any time with **Show percentages in menu bar** in the gear menu.
+
+| Nested rings | Rings with numbers |
+|:---:|:---:|
+| <img src="docs/mode-nested.png" width="75" alt="One icon with a coral outer ring and a black or white inner ring"> | <img src="docs/mode-numbers.png" width="150" alt="Two rings marked C and G, each with a number beside it"> |
+| One tiny icon. The **outer ring is Claude**, the **inner ring is ChatGPT**. | Two rings with the exact percentage next to each. **C is Claude**, **G is ChatGPT**. |
+| Best if your menu bar is already packed. | Best if you want the number at a glance. |
+
+Claude is always coral. ChatGPT is white on a dark menu bar and black on a light one. Only use one of them? You'll get a single ring with its letter.
+
+The menu bar shows your current session, which is usually the 5-hour limit.
+
+## Click for the details
 
 <img src="docs/dropdown.png" width="280" alt="Dropdown showing 5-hour and weekly usage for Claude and ChatGPT">
 
-*Sample numbers shown.*
+You get the 5-hour and weekly limits for each service, when they reset, and how fresh the numbers are. (Those are sample numbers, by the way.)
 
-## What you need
+From here you can also:
 
-- macOS 14 or later. It has only been tested on macOS 27 with Apple silicon.
-- Xcode 26 or later, to build it.
-- For Claude: [Claude Code](https://code.claude.com), or the Claude desktop app with Claude Code in it.
-- For ChatGPT: [Codex](https://developers.openai.com/codex), or the ChatGPT desktop app with Codex in it.
+- **Refresh** whenever you like
+- Use the **gear** to launch at login, switch modes, or change how often it checks (every 3 minutes by default)
+- Use the **⋯** on a row to hide that service or sign out
 
-You can use just one of the two services.
+## Get it running
 
-## Install
+There's no download yet, so you'll need to build it yourself. It's only a few commands.
+
+You'll need:
+
+- macOS 14 or later (I've only tried it on macOS 27 with Apple silicon)
+- Xcode 26 or later
+- For Claude: [Claude Code](https://code.claude.com), or the Claude desktop app with Claude Code in it
+- For ChatGPT: [Codex](https://developers.openai.com/codex), or the ChatGPT desktop app with Codex in it
+
+Then:
 
 ```bash
+git clone https://github.com/ShengyaoChen/ai-usage-rings.git
+cd ai-usage-rings
 ./build.sh
 ditto "AI Usage Rings.app" "/Applications/AI Usage Rings.app"
 open "/Applications/AI Usage Rings.app"
 ```
 
-If you're already signed in to Claude Code or Codex, your usage appears by itself. Otherwise click **Sign in…**, which opens the normal login page in your browser.
+Already signed in to Claude Code or Codex? Your usage just shows up. If not, click **Sign in…** and log in through your browser as usual.
 
-## Settings
+## Is it safe?
 
-- **Gear menu:** launch at login, show or hide the numbers, and how often to check (1 to 60 minutes, 3 by default).
-- **⋯ on each row:** hide the service, or sign out. Signing out also signs you out of Claude Code or Codex.
+- **It never sees your password or login.** Claude Code and Codex take care of that. The app just asks them how much you've used.
+- **No tracking.** There are no analytics, and the app has no server of its own.
+- **It doesn't eat into your limits.** Checking usage doesn't send any prompts.
 
-## Privacy
+One heads-up: signing out here also signs you out of Claude Code or Codex. If you just want a service out of sight, use **Hide**.
 
-- The app never sees or stores your password or login. Claude Code and Codex handle both; the app asks them for your usage.
-- It has no analytics and no server of its own.
-- Checking usage sends no prompts, so it doesn't use up your limits.
+## Small print
 
-## Good to know
+- Claude's numbers come from a Claude Code request that doesn't seem to be documented, and ChatGPT's come from the [Codex app server](https://developers.openai.com/codex/app-server). If either one changes, the app might break until it's fixed.
+- The percentages come straight from each company. The app doesn't count tokens itself.
+- This is an unofficial project, not made or endorsed by Anthropic or OpenAI. Claude and ChatGPT are trademarks of their owners. The app uses the icons from the apps on your Mac rather than shipping its own copies.
 
-- Claude's numbers come from a Claude Code request that doesn't appear to be documented. ChatGPT's come from the [Codex app server](https://developers.openai.com/codex/app-server). An update to either tool could break the display.
-- The percentages are the ones each company reports for your plan. The app doesn't count tokens itself.
-- The build is signed only for local use, not notarized by Apple.
-
-## Development
+## Want to tinker?
 
 ```bash
 swift test
-"AI Usage Rings.app/Contents/MacOS/UsageRings" --demo    # sample numbers
+"AI Usage Rings.app/Contents/MacOS/UsageRings" --demo    # play with sample numbers
 "AI Usage Rings.app/Contents/MacOS/UsageRings" --probe   # print your real usage once
 ```
 
-`AppIcon.icon` opens in Icon Composer, which comes with Xcode.
+The app icon is `AppIcon.icon`, which opens in Icon Composer (it comes with Xcode).
 
-## Not affiliated
-
-This is an unofficial project, not made or endorsed by Anthropic or OpenAI. Claude and ChatGPT are trademarks of their owners. The app shows their icons from the apps installed on your Mac and doesn't include copies in its code; the screenshot above shows them for illustration.
+Found a bug or have an idea? Open an issue!
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Do what you like with it.

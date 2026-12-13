@@ -10,13 +10,14 @@ It's just rings. The fuller the ring, the more you've used.
 
 There are two modes. Switch any time with **Show percentages in menu bar** in the gear menu.
 
-| Nested rings | Rings with numbers |
-|:---:|:---:|
-| <img src="docs/mode-nested.png" width="75" alt="One icon with a coral outer ring and a black or white inner ring"> | <img src="docs/mode-numbers.png" width="150" alt="Two rings marked C and G, each with a number beside it"> |
-| One tiny icon. The **outer ring is Claude**, the **inner ring is ChatGPT**. | Two rings with the exact percentage next to each. **C is Claude**, **G is ChatGPT**. |
-| Best if your menu bar is already packed. | Best if you want the number at a glance. |
+| | Nested rings | Rings with numbers |
+|---|:---:|:---:|
+| **Dark&nbsp;mode** | <img src="docs/nested-dark.png" width="75" alt="Coral outer ring, white inner ring"> | <img src="docs/numbers-dark.png" width="150" alt="Coral ring marked C and white ring marked G, with white numbers"> |
+| **Light&nbsp;mode** | <img src="docs/nested-light.png" width="75" alt="Coral outer ring, black inner ring"> | <img src="docs/numbers-light.png" width="150" alt="Coral ring marked C and black ring marked G, with black numbers"> |
+| **What's&nbsp;what** | One tiny icon. The **outer ring is Claude**, the **inner ring is ChatGPT**. | Two rings with the exact percentage next to each. **C is Claude**, **G is ChatGPT**. |
+| **Best&nbsp;if** | Your menu bar is already packed. | You want the number at a glance. |
 
-Claude is always coral. ChatGPT is white on a dark menu bar and black on a light one. Only use one of them? You'll get a single ring with its letter.
+The colors follow your menu bar by themselves: ChatGPT is white on dark and black on light, while Claude is always coral. Only use one of them? You'll get a single ring with its letter.
 
 The menu bar shows your current session, which is usually the 5-hour limit.
 
@@ -24,7 +25,7 @@ The menu bar shows your current session, which is usually the 5-hour limit.
 
 <img src="docs/dropdown.png" width="280" alt="Dropdown showing 5-hour and weekly usage for Claude and ChatGPT">
 
-You get the 5-hour and weekly limits for each service, when they reset, and how fresh the numbers are. (Those are sample numbers, by the way.)
+You get the 5-hour and weekly limits for each service, when they reset, and how fresh the numbers are. (That's light mode with sample numbers, by the way.)
 
 From here you can also:
 

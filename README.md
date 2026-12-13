@@ -6,6 +6,10 @@ Ever been deep in something with Claude or ChatGPT and suddenly hit your limit? 
 
 It's just rings. The fuller the ring, the more you've used.
 
+<img src="docs/menubar-open.png" width="640" alt="AI Usage Rings in the menu bar with its dropdown open, showing Claude at 42% and ChatGPT at 76%">
+
+<sub>Shown with sample numbers.</sub>
+
 ## Pick your look
 
 There are two modes. Switch any time with **Show percentages in menu bar** in the gear menu.
@@ -31,7 +35,7 @@ Once you hit 90%, the ring empties and spins back up to your number after each c
 |:---:|:---:|
 | <img src="docs/dropdown-dark.png" width="290" alt="Dropdown in dark mode, with 5-hour and weekly rings for Claude and ChatGPT"> | <img src="docs/dropdown-light.png" width="290" alt="The same dropdown in light mode"> |
 
-You get the 5-hour and weekly limits for each service, and when they reset. (Those are sample numbers, by the way.) On macOS 26 or later it's all Liquid Glass, so a bit of your desktop shines through. Older versions get a simpler, flat look.
+You get the 5-hour and weekly limits for each service, and when they reset. On macOS 26 or later it's all Liquid Glass, so a bit of your desktop shines through. Older versions get a simpler, flat look.
 
 From here you can also:
 

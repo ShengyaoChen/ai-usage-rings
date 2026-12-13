@@ -46,7 +46,15 @@ You'll need:
 - For Claude: [Claude Code](https://code.claude.com), or the Claude desktop app with Claude Code in it
 - For ChatGPT: [Codex](https://developers.openai.com/codex), or the ChatGPT desktop app with Codex in it
 
-### Download it
+### With Homebrew
+
+```bash
+brew install --cask shengyaochen/tap/ai-usage-rings
+```
+
+Then open **AI Usage Rings** from your Applications folder. macOS will block it the first time, so see steps 3 and 4 below. To update later, run `brew upgrade --cask ai-usage-rings`.
+
+### Or download it
 
 1. Grab the `.dmg` from the [latest release](https://github.com/ShengyaoChen/ai-usage-rings/releases/latest).
 2. Open it and drag **AI Usage Rings** into **Applications**.

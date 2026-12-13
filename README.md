@@ -1,4 +1,4 @@
-<img src="docs/icon.png" width="84" alt="">
+<img src="docs/app-icon.png" width="84" alt="">
 
 # AI Usage Rings
 
@@ -12,8 +12,8 @@ There are two modes. Switch any time with **Show percentages in menu bar** in th
 
 | | Nested rings | Rings with numbers |
 |---|:---:|:---:|
-| **Dark&nbsp;mode** | <img src="docs/nested-dark.png" width="75" alt="Coral outer ring, white inner ring"> | <img src="docs/numbers-dark.png" width="114" alt="Coral ring with 42 inside, white ring with 76 inside"> |
-| **Light&nbsp;mode** | <img src="docs/nested-light.png" width="75" alt="Coral outer ring, black inner ring"> | <img src="docs/numbers-light.png" width="114" alt="Coral ring with 42 inside, black ring with 76 inside"> |
+| **Dark&nbsp;mode** | <img src="docs/menubar-nested-dark.png" width="75" alt="Coral outer ring, white inner ring"> | <img src="docs/menubar-numbers-dark.png" width="114" alt="Coral ring with 42 inside, white ring with 76 inside"> |
+| **Light&nbsp;mode** | <img src="docs/menubar-nested-light.png" width="75" alt="Coral outer ring, black inner ring"> | <img src="docs/menubar-numbers-light.png" width="114" alt="Coral ring with 42 inside, black ring with 76 inside"> |
 | **What's&nbsp;what** | One tiny icon. The **outer ring is Claude**, the **inner ring is ChatGPT**. | Two rings with the percentage inside. **Left is Claude**, **right is ChatGPT**. |
 | **Best&nbsp;if** | Your menu bar is already packed. | You want the number at a glance. |
 

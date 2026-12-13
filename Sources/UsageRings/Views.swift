@@ -2,21 +2,39 @@ import Combine
 import SwiftUI
 import UsageCore
 
+/// How a ring refills after a check finds it near its limit: from empty to its number, with one turn on the way.
+enum Refill {
+    static let duration: TimeInterval = 1.8
+
+    /// Where the refill is, from 0 (empty) to 1 (done), this long after it began. Starts and ends gently.
+    static func progress(after time: TimeInterval) -> Double {
+        let t = min(max(time / duration, 0), 1)
+        return t < 0.5 ? 4 * t * t * t : 1 - pow(2 - 2 * t, 3) / 2
+    }
+}
+
 struct Ring: View {
     let percent: Double?
     /// White on a coloured panel, otherwise the same colour as the text.
     let isWhite: Bool
+    /// Near the limit: refill each time `checkedAt` changes.
+    var isNearLimit = false
+    var checkedAt: Date?
     var size: CGFloat = 80
     var lineWidth: CGFloat = 6
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let style = isWhite ? AnyShapeStyle(.white) : AnyShapeStyle(.foreground)
         ZStack {
             Circle().stroke(style.opacity(0.22), lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: (percent ?? 0) / 100)
-                .stroke(style, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+            arc(style, progress: 1)
+                .keyframeAnimator(initialValue: Refill.duration, trigger: checkedAt) { _, time in
+                    arc(style, progress: isNearLimit && !reduceMotion ? Refill.progress(after: time) : 1)
+                } keyframes: { _ in
+                    MoveKeyframe(0)
+                    LinearKeyframe(Refill.duration, duration: Refill.duration)
+                }
             Text(percent.map { "\(Int($0.rounded()))%" } ?? "–")
                 .font(.system(size: size * 0.24, weight: .semibold, design: .rounded))
                 .monospacedDigit()
@@ -24,15 +42,23 @@ struct Ring: View {
         .padding(lineWidth / 2)
         .frame(width: size, height: size)
     }
+
+    private func arc(_ style: AnyShapeStyle, progress: Double) -> some View {
+        Circle()
+            .trim(from: 0, to: (percent ?? 0) / 100 * progress)
+            .stroke(style, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+            .rotationEffect(.degrees(-90 - 360 * (1 - progress)))
+    }
 }
 
 struct WindowView: View {
     let window: UsageWindow
     let isRingWhite: Bool
+    let checkedAt: Date?
 
     var body: some View {
         VStack(spacing: 4) {
-            Ring(percent: window.percent, isWhite: isRingWhite)
+            Ring(percent: window.percent, isWhite: isRingWhite, isNearLimit: window.isNearLimit, checkedAt: checkedAt)
             Text(window.label).font(.callout.weight(.medium)).padding(.top, 2)
             Text(resetText).font(.caption).opacity(0.8)
         }
@@ -72,7 +98,7 @@ struct AccountView: View {
                 }
             }
             if !account.windows.isEmpty {
-                HStack(alignment: .top) { ForEach(account.windows) { WindowView(window: $0, isRingWhite: !look.isNeutral) } }
+                HStack(alignment: .top) { ForEach(account.windows) { WindowView(window: $0, isRingWhite: !look.isNeutral, checkedAt: account.updatedAt) } }
             }
             if let note = account.problem ?? stateNote {
                 Text(note).font(.caption).opacity(0.8).fixedSize(horizontal: false, vertical: true)
@@ -292,7 +318,14 @@ struct PopoverView: View {
 
 /// What sits in the menu bar: a ring per connected service, with its percentage inside, or both nested in one.
 enum StatusImage {
-    struct Item { let initial: String; let percent: Double?; let isStale: Bool; let color: NSColor }
+    struct Item {
+        let initial: String
+        let percent: Double?
+        let isStale: Bool
+        let color: NSColor
+        /// Less than 1 while the ring refills.
+        var progress = 1.0
+    }
 
     /// The same in every mode, so switching numbers on or off doesn't change the rings.
     private static let size: CGFloat = 22, line: CGFloat = 2.5
@@ -309,7 +342,7 @@ enum StatusImage {
                 let number = item.percent.map { "\(Int($0.rounded()))" } ?? "–" // no % sign, to save room
                 draw(percent: item.percent, text: showsNumbers ? number : item.initial,
                      x: CGFloat(index) * (size + spacing), diameter: size,
-                     alpha: item.isStale ? 0.45 : 1, color: item.color)
+                     alpha: item.isStale ? 0.45 : 1, progress: item.progress, color: item.color)
             }
             return true
         }
@@ -322,7 +355,7 @@ enum StatusImage {
         let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
             for (item, diameter) in zip(items, [size, size - 2 * (line + 2)]) {
                 draw(percent: item.percent, text: "", x: (size - diameter) / 2, diameter: diameter,
-                     alpha: item.isStale ? 0.45 : 1, color: item.color)
+                     alpha: item.isStale ? 0.45 : 1, progress: item.progress, color: item.color)
             }
             return true
         }
@@ -331,7 +364,7 @@ enum StatusImage {
     }
 
     private static func draw(percent: Double?, text: String, x: CGFloat, diameter: CGFloat, alpha: CGFloat,
-                             color: NSColor = .systemRed) {
+                             progress: Double = 1, color: NSColor = .systemRed) {
         let center = NSPoint(x: x + diameter / 2, y: size / 2)
         let radius = (diameter - line) / 2
         let track = NSBezierPath()
@@ -339,10 +372,11 @@ enum StatusImage {
         track.lineWidth = line
         color.withAlphaComponent(0.35 * alpha).setStroke()
         track.stroke()
-        if let percent, percent > 0 {
+        if let percent, percent * progress > 0 {
             let arc = NSBezierPath()
-            arc.appendArc(withCenter: center, radius: radius, startAngle: 90,
-                          endAngle: 90 - 360 * percent / 100, clockwise: true)
+            let start = 90 + 360 * (1 - progress)
+            arc.appendArc(withCenter: center, radius: radius, startAngle: start,
+                          endAngle: start - 360 * percent / 100 * progress, clockwise: true)
             arc.lineWidth = line
             color.withAlphaComponent(alpha).setStroke()
             arc.stroke()

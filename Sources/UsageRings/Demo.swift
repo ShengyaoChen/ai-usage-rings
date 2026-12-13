@@ -1,7 +1,7 @@
 import SwiftUI
 import UsageCore
 
-/// Development helpers: `--demo [--signed-out] [picture.png]`, `--snapshot <folder>` and `--probe`.
+/// Development helpers: `--demo [--signed-out | --near-limit] [picture.png]`, `--snapshot <folder>` and `--probe`.
 @MainActor
 enum Demo {
     static let accounts = [
@@ -16,7 +16,20 @@ enum Demo {
     ]
 
     static let signedOut = Provider.allCases.map { Account($0, demo: [], state: .signedOut) }
-    static var current: [Account] { CommandLine.arguments.contains("--signed-out") ? signedOut : accounts }
+    static let nearLimit = [
+        Account(.claude, demo: [
+            UsageWindow(label: "5-hour", percent: 94, resetsAt: Date(timeIntervalSinceNow: 2_500)),
+            UsageWindow(label: "Weekly", percent: 61, resetsAt: Date(timeIntervalSinceNow: 280_000)),
+        ]),
+        Account(.chatGPT, demo: [
+            UsageWindow(label: "5-hour", percent: 35, resetsAt: Date(timeIntervalSinceNow: 8_100)),
+            UsageWindow(label: "Weekly", percent: 97, resetsAt: Date(timeIntervalSinceNow: 400_000)),
+        ]),
+    ]
+    static var current: [Account] {
+        if CommandLine.arguments.contains("--signed-out") { return signedOut }
+        return CommandLine.arguments.contains("--near-limit") ? nearLimit : accounts
+    }
 
     /// Renders the interface with sample data to PNG files.
     static func snapshot(to folder: URL) {

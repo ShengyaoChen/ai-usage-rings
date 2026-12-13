@@ -11,6 +11,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let popover = NSPopover()
     private var subscriptions: Set<AnyCancellable> = []
     private var timer: Timer?
+    /// When each ring in the menu bar started refilling.
+    private var refills: [Provider: Date] = [:]
+    private var refillTimer: Timer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -29,6 +32,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             account.objectWillChange
                 .receive(on: RunLoop.main) // after the change has landed
                 .sink { [weak self] in self?.updateStatusItem() }
+                .store(in: &subscriptions)
+            account.$updatedAt
+                .dropFirst()
+                .receive(on: RunLoop.main)
+                .sink { [weak self, weak account] _ in if let account { self?.refillIfNearLimit(account) } }
                 .store(in: &subscriptions)
         }
         updateStatusItem()
@@ -130,9 +138,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
     }
 
+    /// After a check: draws attention to a ring that's nearly full.
+    private func refillIfNearLimit(_ account: Account) {
+        guard account.headline?.isNearLimit == true,
+              !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+        refills[account.provider] = Date()
+        guard refillTimer == nil else { return }
+        let timer = Timer(timeInterval: 1 / 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refillStep() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        refillTimer = timer
+    }
+
+    private func refillStep() {
+        refills = refills.filter { Date().timeIntervalSince($0.value) < Refill.duration }
+        if refills.isEmpty {
+            refillTimer?.invalidate()
+            refillTimer = nil
+        }
+        drawStatusItem()
+    }
+
+    private func drawStatusItem() {
+        statusItem.button?.image = StatusImage.make(accounts.filter(\.isConnected).map { account in
+            var item = account.statusItem
+            if let start = refills[account.provider] { item.progress = Refill.progress(after: Date().timeIntervalSince(start)) }
+            return item
+        })
+    }
+
     private func updateStatusItem() {
         let connected = accounts.filter(\.isConnected)
-        statusItem.button?.image = StatusImage.make(connected.map(\.statusItem))
+        drawStatusItem()
         let summary = connected.map { account in
             "\(account.provider.name) " + (account.headline.map { "\(Int($0.percent.rounded()))% (\($0.label))" } ?? "–")
         }.joined(separator: ", ")

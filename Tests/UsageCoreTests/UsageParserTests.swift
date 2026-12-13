@@ -37,4 +37,11 @@ final class UsageParserTests: XCTestCase {
         XCTAssertThrowsError(try UsageParser.chatGPT([:]))
         XCTAssertThrowsError(try UsageParser.chatGPT(object(#"{"rateLimits":{"windows":[]}}"#)))
     }
+
+    func testNearLimitFollowsTheRoundedNumber() {
+        func isNear(_ percent: Double) -> Bool { UsageWindow(label: "5-hour", percent: percent, resetsAt: nil).isNearLimit }
+        XCTAssertFalse(isNear(89.4))
+        XCTAssertTrue(isNear(89.5))
+        XCTAssertTrue(isNear(100))
+    }
 }

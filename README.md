@@ -23,6 +23,8 @@ Only use one of them? You'll get a single ring, with its number inside, or a **C
 
 The menu bar shows your current session, which is usually the 5-hour limit.
 
+Once you hit 90%, the ring empties and spins back up to your number after each check, so you know you're getting close.
+
 ## Click for the details
 
 | Dark mode | Light mode |

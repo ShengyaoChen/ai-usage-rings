@@ -6,6 +6,8 @@ public struct UsageWindow: Equatable, Identifiable {
     public let percent: Double
     public let resetsAt: Date?
     public var id: String { label }
+    /// 90% or more, going by the rounded number people see.
+    public var isNearLimit: Bool { percent.rounded() >= 90 }
 
     public init(label: String, percent: Double, resetsAt: Date?) {
         self.label = label

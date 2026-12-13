@@ -1,0 +1,16 @@
+#!/bin/bash
+# Builds "AI Usage Rings.app" next to this script.
+set -euo pipefail
+cd "$(dirname "$0")"
+swift build -c release
+app="AI Usage Rings.app"
+rm -rf "$app"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp Info.plist "$app/Contents/Info.plist"
+cp "$(swift build -c release --show-bin-path)/UsageRings" "$app/Contents/MacOS/UsageRings"
+# AppIcon.icon can be edited in Icon Composer, which comes with Xcode.
+# It needs full paths: it runs in a background process with its own current folder.
+xcrun actool "$PWD/AppIcon.icon" --compile "$PWD/$app/Contents/Resources" --app-icon AppIcon --platform macosx \
+  --minimum-deployment-target 14.0 --output-partial-info-plist "$PWD/.build/icon.plist" > .build/icon.log || { cat .build/icon.log; exit 1; }
+codesign --force --sign - "$app"
+echo "Built $app"

@@ -24,7 +24,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let controller = NSHostingController(
             rootView: PopoverView(accounts: accounts, refresh: { [weak self] in self?.refreshNow() },
                                   intervalChanged: { [weak self] in self?.scheduleTimer() },
-                                  numbersChanged: { [weak self] in self?.updateStatusItem() }))
+                                  numbersChanged: { [weak self] in self?.updateStatusItem() },
+                                  appOpened: { [weak self] in self?.popover.close() }))
         controller.sizingOptions = .preferredContentSize
         popover.contentViewController = controller
 

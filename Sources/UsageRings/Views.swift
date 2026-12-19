@@ -79,13 +79,22 @@ struct WindowView: View {
 
 struct AccountView: View {
     @ObservedObject var account: Account
+    var appOpened: () -> Void = {}
 
     var body: some View {
         let look = AppLook.of(account.provider)
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 if let icon = look.icon {
-                    Image(nsImage: icon).resizable().frame(width: 32, height: 32).accessibilityHidden(true)
+                    Button {
+                        account.provider.openApp()
+                        appOpened()
+                    } label: {
+                        Image(nsImage: icon).resizable().frame(width: 32, height: 32).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("Open \(account.provider.name)")
+                    .accessibilityLabel("Open \(account.provider.name)")
                 }
                 Text(account.provider.name).font(.headline)
                 Spacer()
@@ -277,13 +286,14 @@ struct PopoverView: View {
     let refresh: () -> Void
     var intervalChanged: () -> Void = {}
     var numbersChanged: () -> Void = {}
+    var appOpened: () -> Void = {}
     @AppStorage(RefreshInterval.key) private var minutes = RefreshInterval.standard
     @AppStorage(MenuBarNumbers.key) private var showsNumbers = true
     @ObservedObject private var loginItem = LoginItem.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            ForEach(accounts) { AccountView(account: $0) }
+            ForEach(accounts) { AccountView(account: $0, appOpened: appOpened) }
             HStack {
                 RefreshBar(accounts: accounts, refresh: refresh)
                 Spacer()

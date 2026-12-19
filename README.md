@@ -39,6 +39,7 @@ You get the 5-hour and weekly limits for each service, and when they reset. On m
 
 From here you can also:
 
+- Click the **Claude or ChatGPT icon** to open that app.
 - Click the **refresh arrow** to check right now. Hover over it to see how old the numbers are.
 - Use the **gear** to launch at login, switch modes, change how often it checks (every 3 minutes by default), or quit
 - Use the **⋯** on a panel to hide that service or sign out

@@ -20,8 +20,7 @@ struct AppLook {
 
     static func of(_ provider: Provider) -> AppLook {
         if let look = cache[provider] { return look }
-        let app = provider.bundleIDs.lazy.compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first
-        let bitmap = app.flatMap { flatten(NSWorkspace.shared.icon(forFile: $0.path)) }
+        let bitmap = provider.appURL.flatMap { flatten(NSWorkspace.shared.icon(forFile: $0.path)) }
         let icon = bitmap.map { bitmap in
             let image = NSImage(size: bitmap.size)
             image.addRepresentation(bitmap)
@@ -68,6 +67,19 @@ struct AppLook {
         guard let c = color.usingColorSpace(.sRGB) else { return 1 }
         func linear(_ v: Double) -> Double { v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
         return 0.2126 * linear(c.redComponent) + 0.7152 * linear(c.greenComponent) + 0.0722 * linear(c.blueComponent)
+    }
+}
+
+extension Provider {
+    /// The service's own app, if it's on this Mac.
+    @MainActor var appURL: URL? {
+        bundleIDs.lazy.compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first
+    }
+
+    /// Opens the service's app, or brings it to the front if it's already running.
+    @MainActor func openApp() {
+        guard let appURL else { return }
+        NSWorkspace.shared.openApplication(at: appURL, configuration: NSWorkspace.OpenConfiguration())
     }
 }
 
